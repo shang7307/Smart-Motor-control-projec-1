@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Motor Control Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <div class="login-shell fade-in">
+      <div class="login-card">
+        <div class="login-topline">
+          <span class="login-dot green"></span>
+          <span class="login-toptext">SCADA Access Terminal</span>
+          <span class="login-pill">PLANT A-12</span>
+        </div>
+        <div class="login-hero">
+          <div>
+            <div class="eyebrow">Secure Access</div>
+            <h1>Operator Sign-In</h1>
+            <p class="subtitle">
+              Industrial authentication screen for the Smart Motor Control SCADA panel.
+            </p>
+          </div>
+          <div class="login-mini-grid">
+            <div class="login-mini-card">
+              <span>Power</span>
+              <strong>Online</strong>
+            </div>
+            <div class="login-mini-card">
+              <span>Link</span>
+              <strong>Ready</strong>
+            </div>
+            <div class="login-mini-card">
+              <span>Mode</span>
+              <strong>Safe</strong>
+            </div>
+          </div>
+        </div>
+        <form id="loginForm" class="login-form" autocomplete="off">
+          <label class="login-field">
+            <span>Username</span>
+            <input id="usernameInput" type="text" placeholder="Enter username" required />
+          </label>
+          <label class="login-field">
+            <span>Password</span>
+            <input id="passwordInput" type="password" placeholder="Enter password" required />
+          </label>
+          <button class="btn-login" type="submit">Enter Dashboard</button>
+          <div class="login-hint">Authorized credentials: shang / 7307</div>
+          <div id="loginError" class="login-error" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <main id="dashboardApp" class="wrap dashboard-app">
+    <header class="scada-header fade-in">
+      <div class="header-title">
+        <div class="eyebrow">Industrial SCADA Control Center</div>
+        <h1>Smart Motor Control Dashboard</h1>
+        <p class="subtitle">
+          Dark blue and grey PLC-style supervision for live motor control, sensor monitoring, alarms, and system status.
+        </p>
+      </div>
+      <div class="header-status">
+        <div class="header-chip header-chip-green" id="connectionChip">PLC LINK OK</div>
+        <div id="statusChip" class="header-chip header-chip-red offline-pulse">MOTOR STOPPED</div>
+        <div id="modeChip" class="header-chip header-chip-blue">MANUAL MODE</div>
+      </div>
+    </header>
+
+    <section class="scada-grid">
+      <section class="scada-panel control-panel fade-in">
+        <div class="panel-head">
+          <h2>Motor Control Panel</h2>
+          <span class="panel-sub">Toggle switches and emergency stop</span>
+        </div>
+
+        <div class="gear-stage">
+          <div id="gearVisual" class="gear"></div>
+          <div class="gear-caption">Rotating drive gear</div>
+        </div>
+
+        <div class="toggle-stack">
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <div class="toggle-label">Motor Enable</div>
+              <div class="toggle-desc">Manual ON / OFF control</div>
+            </div>
+            <label class="switch" for="motorSwitch">
+              <input id="motorSwitch" type="checkbox" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+              <span id="motorSwitchState" class="switch-state">OFF</span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <div class="toggle-label">Auto Mode</div>
+              <div class="toggle-desc">Temperature-driven operation</div>
+            </div>
+            <label class="switch" for="autoSwitch">
+              <input id="autoSwitch" type="checkbox" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+              <span id="autoSwitchState" class="switch-state">MANUAL</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button id="resetBtn" class="btn-secondary" type="button">RESET</button>
+          <button id="logoutBtn" class="btn-secondary" type="button">LOGOUT</button>
+        </div>
+
+        <button id="emergencyBtn" class="btn-emergency" type="button">EMERGENCY STOP</button>
+
+        <div hidden class="legacy-controls">
+          <button id="startBtn" type="button">Motor ON</button>
+          <button id="stopBtn" type="button">Motor OFF</button>
+          <button id="modeBtn" type="button">Switch to Auto</button>
+        </div>
+      </section>
+
+      <section class="scada-panel sensor-panel fade-in">
+        <div class="panel-head">
+          <h2>Sensor Monitoring Panel</h2>
+          <span class="panel-sub">Digital readouts with live updates</span>
+        </div>
+
+        <div class="sensor-grid">
+          <article class="sensor-tile">
+            <div class="tile-head">
+              <span class="sensor-label">Temperature</span>
+              <span class="sensor-led red"></span>
+            </div>
+            <div class="sensor-value"><span id="tempValue">--</span><span class="sensor-unit">&deg;C</span></div>
+            <div class="sensor-foot">Thermal load response</div>
+          </article>
+
+          <article class="sensor-tile">
+            <div class="tile-head">
+              <span class="sensor-label">RPM</span>
+              <span class="sensor-led green"></span>
+            </div>
+            <div class="sensor-value"><span id="speedValue">--</span><span class="sensor-unit">RPM</span></div>
+            <div class="sensor-foot">Rotational velocity</div>
+          </article>
+
+          <article class="sensor-tile">
+            <div class="tile-head">
+              <span class="sensor-label">Voltage</span>
+              <span class="sensor-led amber"></span>
+            </div>
+            <div class="sensor-value"><span id="voltageValue">--</span><span class="sensor-unit">V</span></div>
+            <div class="sensor-foot">Supply line monitoring</div>
+          </article>
+
+          <article class="sensor-tile">
+            <div class="tile-head">
+              <span class="sensor-label">Motor Status</span>
+              <span class="sensor-led green" id="systemLed"></span>
+            </div>
+            <div class="sensor-value sensor-status"><span id="systemValue">Nominal</span></div>
+            <div class="sensor-foot">Operational health indicator</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="scada-panel alarm-panel fade-in">
+        <div class="panel-head">
+          <h2>Alarm Panel</h2>
+          <span class="panel-sub">Blinking indicator and alarm history</span>
+        </div>
+        <div id="alarmPanel" class="alarm-status" aria-live="polite">
+          <span id="alarmIndicator" class="alarm-indicator"></span>
+          <div>
+            <div id="alarmTitle" class="alarm-title">No Active Alarms</div>
+            <div id="alarmMessage" class="alarm-message">System operating within safe limits.</div>
+          </div>
+        </div>
+        <div class="alarm-tags">
+          <span class="alarm-tag">Temp &gt; 70&deg;C = Red alert</span>
+          <span class="alarm-tag">Voltage &lt; 200V = Warning</span>
+        </div>
+        <div class="panel-subhead">Alarm History</div>
+        <div id="alarmHistoryList" class="history-list" aria-live="polite"></div>
+      </section>
+
+      <section class="scada-panel system-panel fade-in">
+        <div class="panel-head">
+          <h2>System Status Panel</h2>
+          <span class="panel-sub">LED status and activity log</span>
+        </div>
+
+        <div class="status-lights">
+          <div class="status-light">
+            <span id="powerLamp" class="lamp green on"></span>
+            <span>Power</span>
+          </div>
+          <div class="status-light">
+            <span id="motorLamp" class="lamp red off"></span>
+            <span>Motor</span>
+          </div>
+          <div class="status-light">
+            <span id="modeLamp" class="lamp blue off"></span>
+            <span>Mode</span>
+          </div>
+          <div class="status-light">
+            <span id="alarmLamp" class="lamp amber off"></span>
+            <span>Alarm</span>
+          </div>
+          <div class="status-light">
+            <span id="safetyLamp" class="lamp green on"></span>
+            <span>Safety</span>
+          </div>
+        </div>
+
+        <div class="status-digital">
+          <div class="digital-label">System Readout</div>
+          <div id="motorStatus" class="digital-value stopped">STOPPED</div>
+        </div>
+
+        <div class="activity-log">
+          <div class="panel-subhead">Activity Log</div>
+          <div id="logList" class="log-list"></div>
+        </div>
+      </section>
+    </section>
+
+    <footer class="fade-in">
+      Smart Motor Control SCADA Panel for Mechatronics Engineering
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
